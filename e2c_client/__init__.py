@@ -1,9 +1,5 @@
 __version__ = "0.1.3"
 
-# from e2c_client.lib.lo_timing import lftrr
-# from e2c_client.lib.corr import drx
-# from e2c_client.lib.utils import initCCL_HIL as CCL
-
 import socket
 import struct
 
