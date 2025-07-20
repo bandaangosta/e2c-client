@@ -14,7 +14,8 @@ If installed for user only, it may be necessary to modify PATH accordingly by ru
 
 ## Installation for development
 
-    git ssh://git@bitbucket.alma.cl:7999/eng/e2c-client.git
+    git clone ssh://git@bitbucket.alma.cl:7999/eng/e2c-client.git
+    cd e2c-client
     make venv
     source venv/bin/activate
     e2c-client --help
@@ -25,9 +26,11 @@ Following is a non-exhaustive list of available commands, for illustrative purpo
 
     e2c-client --help
 
-### Timing-related commands
+### Monitr-related commands
 
     e2c-client --help
     e2c-client version
     e2c-client monitor --help
-    e2c-client monitor request <host> <channel> <node> <RCA> # perform AMB monitor request
+    e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> # perform AMB monitor request
+    e2c-client monitor temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
+    e2c-client monitor nodes --host <host> # list all nodes and ESNs reported by E2C
