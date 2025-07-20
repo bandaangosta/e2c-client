@@ -24,7 +24,7 @@ def callback():
     e2c-client --help
     e2c-client version
     e2c-client monitor --help
-    e2c-client monitor request <host> <channel> <node> <RCA> # perform AMB monitor request
+    e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> # perform AMB monitor request
 
     """
 

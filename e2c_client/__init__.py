@@ -1,4 +1,4 @@
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 # from e2c_client.lib.lo_timing import lftrr
 # from e2c_client.lib.corr import drx
@@ -27,7 +27,7 @@ class E2CClient:
 
     * Get E2C internal monitor point (GET_SERIAL_NUMBER, i.e., MAC address):
     error, data = client.send_request(resource_id=0, bus_id=client.E2C_INTERNAL_CHANNEL,
-        node_number=client.E2C_INTERNAL_NODE, can_addr=0x0000, mode=0, data=b"")
+        node_id=client.E2C_INTERNAL_NODE, can_addr=0x0000, mode=0, data=b"")
 
 
     """
@@ -74,8 +74,6 @@ class E2CClient:
             s.sendall(req)
             resp = s.recv(13)
             error_code, data_len, data = self._parse_response(resp)
-
-            # print(", ".join(hex(b) for b in data))
 
             if mode == 2 and error_code == 0:
                 # getNodes: read node list
