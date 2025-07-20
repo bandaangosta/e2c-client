@@ -3,7 +3,7 @@ clean:
 
 venv:
 	python3 -m venv venv && venv/bin/pip install -e .
-	ln -sf $$(which python3) venv/bin/python3
+	#ln -sf $$(which python3) venv/bin/python3
 
 venv-test: venv
 	venv/bin/pip install -e .[test]
