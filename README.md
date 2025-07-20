@@ -1,6 +1,6 @@
 # e2c-client
 
-ALMA Ethernet-To-CAN socket server Python client package for LRU monitoring and control package.
+ALMA Ethernet-To-CAN socket server Python client package for LRU monitoring and control.
 
 The `e2c-client` package provides an application and libraries for CAN-based monitoring and control of hardware devices through the Ethernet-To-CAN module.
 

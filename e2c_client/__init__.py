@@ -93,6 +93,9 @@ class E2CClient:
         Method to monitor the temperature returned by an AMBSI.  This method
         takes care of any byte ordering issues which needs to be resolved.  The
         full range of the DS18S20 is used to provide maximum resolution.
+
+        Ref.:
+          https://bitbucket.alma.cl/projects/ALMA/repos/almasw/browse/CONTROL/Common/AMBManager/src/CCL/AmbManager.py#563
         """
 
         try:
