@@ -5,7 +5,7 @@ with open("README.md", "r") as f:
 
 setuptools.setup(
     name="e2c-client",
-    version="0.1.3",
+    version="0.1.4",
     description="ALMA Ethernet-To-CAN socket server Python client package for LRU monitoring and control.",
     long_description=readme,
     long_description_content_type="text/markdown",
@@ -20,7 +20,7 @@ setuptools.setup(
         ],
     },
     license="MIT",
-    install_requires=["typer==0.16.0", "rich==14.0.0"],
+    install_requires=["typer==0.16.0"],
     extras_require={"test": ["pytest"]},
     classifiers=[
         "Programming Language :: Python :: 3",

@@ -35,6 +35,11 @@ class E2CClient:
     E2C_INTERNAL_CHANNEL = 5
     E2C_INTERNAL_NODE = 0x16
 
+    # Helper function to convert hex or int strings to integers
+    converter = lambda foo: (
+        int(foo[2:], base=16) if foo.lower().strip().startswith("0x") else int(foo)
+    )
+
     def __init__(self, host, port=2000, timeout=5):
         self.host = host
         self.port = port
