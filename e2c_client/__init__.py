@@ -1,4 +1,4 @@
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # from e2c_client.lib.lo_timing import lftrr
 # from e2c_client.lib.corr import drx
