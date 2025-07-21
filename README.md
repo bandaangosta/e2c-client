@@ -100,3 +100,10 @@ Set BB attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
     >>> print(", ".join(hex(b) for b in data))
     0x0, 0xc, 0x69, 0xff, 0x0, 0xad, 0x0, 0x0
 
+## TODO
+Feel free to contribute on the following pending tasks:
+
+* Improve error handling
+* Add ICD errors number-to-description mapping for increased user understading on failures.
+* Add real testing pytest template files.
+* Code additional utility functions for critical recovery tasks like cryostat temperature and pressure monitoring, power supply status, etc.
