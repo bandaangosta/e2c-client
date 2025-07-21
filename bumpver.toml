@@ -1,5 +1,5 @@
 [bumpver]
-current_version = "0.1.5"
+current_version = "0.1.6"
 version_pattern = "MAJOR.MINOR.PATCH"
 commit_message = "bump version {old_version} -> {new_version}"
 tag_message = "{new_version}"
@@ -12,15 +12,12 @@ push = false
 
 [bumpver.file_patterns]
 "setup.py" = [
-    "{version}",
-]
-"README.md" = [
-    "{version}",
+    'version="{version}"',
 ]
 "bumpver.toml" = [
     '^current_version = "{version}"',
 ]
 "e2c_client/lib/__init__.py" = [
-    "{version}",
+    '__version__ = "{version}"',
 ]
 
