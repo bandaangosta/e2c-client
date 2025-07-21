@@ -6,8 +6,8 @@ tag_message = "{new_version}"
 tag_scope = "default"
 pre_commit_hook = ""
 post_commit_hook = ""
-commit = true
-tag = true
+commit = false
+tag = false
 push = false
 
 [bumpver.file_patterns]
@@ -17,7 +17,7 @@ push = false
 "bumpver.toml" = [
     '^current_version = "{version}"',
 ]
-"e2c_client/lib/__init__.py" = [
+"e2c_client/__init__.py" = [
     '^__version__ = "{version}"'
 ]
 
