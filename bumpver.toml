@@ -18,6 +18,6 @@ push = false
     '^current_version = "{version}"',
 ]
 "e2c_client/lib/__init__.py" = [
-    '__version__ = "{version}"',
+    '^__version__ = "{version}"'
 ]
 
