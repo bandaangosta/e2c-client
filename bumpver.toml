@@ -20,9 +20,9 @@ push = false
     "{pep440_version}",
 ]
 "bumpver.toml" = [
-    'current_version = "{version}"',
+    '^current_version = "{version}"',
 ]
 "e2c_client/lib/__init__.py" = [
-    "{version}",
+    '__version__ = "{version}"',
 ]
 
