@@ -19,12 +19,12 @@ setuptools.setup(
             "e2c-client=e2c_client.__main__:main",
         ],
     },
-    license="MIT",
+    license="LGPL-2.1-only",
     install_requires=["typer==0.16.0"],
     extras_require={"test": ["pytest"]},
     classifiers=[
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
+        "License :: OSI Approved :: GNU Lesser General Public License v2.1 only",
         "Operating System :: OS Independent",
     ],
 )
