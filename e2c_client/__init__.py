@@ -2,6 +2,7 @@ __version__ = "0.1.10"
 
 import socket
 import struct
+from e2c_client.lib.utils.map_nodes import map_node
 
 
 class E2CClient:
@@ -143,7 +144,7 @@ class E2CClient:
         if len(data):
             for node in data:
                 print(
-                    f"Channel: {channel}, Node id: {hex(node['node_id'])}, ESN: 0x{node['serial'].hex().upper()}"
+                    f"Channel: {channel}, Node id: {hex(node['node_id']).upper():>5s}, ESN: 0x{node['serial'].hex().upper()}, {map_node(node['node_id'])}"
                 )
 
     def get_all_nodes(self):
