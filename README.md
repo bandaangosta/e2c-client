@@ -46,31 +46,32 @@ Following is a non-exhaustive list of available commands, for illustrative purpo
 List all CAN nodes (LRUs) reported by DV10 E2C
     
     $ e2c-client monitor nodes --host dv10-e2c
-    Channel: 0, Node id: 0x22, ESN: 0x1080E126010800A2
-    Channel: 0, Node id: 0x29, ESN: 0x10CD504101080009
-    Channel: 0, Node id: 0x2a, ESN: 0x10697E41010800D3
-    Channel: 0, Node id: 0x30, ESN: 0x1060264601080068
-    Channel: 0, Node id: 0x32, ESN: 0x10CEB326010800D2
-    Channel: 0, Node id: 0x40, ESN: 0x10986F4101080027
-    Channel: 0, Node id: 0x41, ESN: 0x100FA82601080076
-    Channel: 0, Node id: 0x42, ESN: 0x10E435460108006C
-    Channel: 0, Node id: 0x43, ESN: 0x10C58041010800F6
-    Channel: 0, Node id: 0x50, ESN: 0x108CFC4901080045
-    Channel: 0, Node id: 0x51, ESN: 0x1090D84901080084
-    Channel: 0, Node id: 0x52, ESN: 0x1007F149010800BB
-    Channel: 0, Node id: 0x53, ESN: 0x10724A41010800EB
-    Channel: 0, Node id: 0x60, ESN: 0x10C23E410108009E
-    Channel: 0, Node id: 0x61, ESN: 0x105C3B7E020800D8
-    Channel: 1, Node id: 0x24, ESN: 0x107F054A010800B3
-    Channel: 1, Node id: 0x13, ESN: 0x10DA070401080072
-    Channel: 1, Node id: 0x26, ESN: 0x107FB44C01080038
-    Channel: 1, Node id: 0x28, ESN: 0x103D754101080051
-    Channel: 2, Node id: 0x25, ESN: 0x104D994C010800AF
+    Channel: 0, Node id:  0X22, ESN: 0x1080E126010800A2, LO Reference Receiver [LORR]
+    Channel: 0, Node id:  0X29, ESN: 0x10CD504101080009, IF Processor [IFProc]
+    Channel: 0, Node id:  0X2A, ESN: 0x10697E41010800D3, IF Processor [IFProc]
+    Channel: 0, Node id:  0X30, ESN: 0x1060264601080068, Digitizer Clock [DGCK]
+    Channel: 0, Node id:  0X32, ESN: 0x10CEB326010800D2, First LO Offset Generator [FLOOG]
+    Channel: 0, Node id:  0X40, ESN: 0x10986F4101080027, 2nd LO Synthesizer [LO2]
+    Channel: 0, Node id:  0X41, ESN: 0x100FA82601080076, 2nd LO Synthesizer [LO2]
+    Channel: 0, Node id:  0X42, ESN: 0x10E435460108006C, 2nd LO Synthesizer [LO2]
+    Channel: 0, Node id:  0X43, ESN: 0x10C58041010800F6, 2nd LO Synthesizer [LO2]
+    Channel: 0, Node id:  0X50, ESN: 0x108CFC4901080045, DTS Transmitter Module [DTX]
+    Channel: 0, Node id:  0X51, ESN: 0x1090D84901080084, DTS Transmitter Module [DTX]
+    Channel: 0, Node id:  0X52, ESN: 0x1007F149010800BB, DTS Transmitter Module [DTX]
+    Channel: 0, Node id:  0X53, ESN: 0x10724A41010800EB, DTS Transmitter Module [DTX]
+    Channel: 0, Node id:  0X60, ESN: 0x10C23E410108009E, Power Supply (analog rack) [PSA]
+    Channel: 0, Node id:  0X61, ESN: 0x105C3B7E020800D8, Power Supply (digital rack) [PSD]
+    Channel: 1, Node id:  0X24, ESN: 0x107F054A010800B3, Water Vapour Radiometer [WVR]
+    Channel: 1, Node id:  0X13, ESN: 0x10DA070401080072, Front End Monitor & Control [FEMC]
+    Channel: 1, Node id:  0X26, ESN: 0x107FB44C01080038, Frontend Power Supply [FEPS]
+    Channel: 1, Node id:  0X28, ESN: 0x103D754101080051, Calibration Widgets [ACD]
+    Channel: 2, Node id:  0X25, ESN: 0x104D994C010800AF, Compressor [CMPR]
+
 
 Request AMBSI temperature monitor point of DV10 LORR (raw data)
 
     $ e2c-client monitor request --host dv10-e2c --channel 0 --node 0x22 --rca 0x30003
-    Error: 0
+    Error: 0  (No error)
     Data: 
     0x55, 0x0, 0x8, 0x10
 
@@ -79,6 +80,15 @@ Request AMBSI temperature of DV10 LORR (utility function)
     $ e2c-client monitor temperature --host dv10-e2c --channel 0 --node 0x22 
     Temperature: 42.1875 [C]
 
+Get E2C processor temperature in degrees Celsius (response data is a 4 bytes float, according to ICD):
+
+    $ e2c-client monitor request --host dv10-e2c --channel 5 --node 0x16 --rca 0x0E --interpret ">f"
+    Error: 0  (No error)
+    Data:
+    0x42, 0x28, 0x74, 0x92
+    Interpreted data:
+    42.11383819580078
+    
 Set BB attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
 
     $ e2c-client control request --host da63-e2c --channel 0 --node 0x29 --rca 0x0181 --data "0x60 0x64 0x48 0x44"
@@ -104,6 +114,5 @@ Set BB attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
 Feel free to contribute on the following pending tasks:
 
 * Improve error handling
-* Add ICD errors number-to-description mapping for increased user understading on failures.
 * Add real testing pytest template files.
 * Code additional utility functions for critical recovery tasks like cryostat temperature and pressure monitoring, power supply status, etc.
