@@ -46,11 +46,33 @@ class E2CClient:
         self.port = port
         self.timeout = timeout
 
+    def __del__(self):
+        if hasattr(self, "sock"):
+            try:
+                self.sock.close()
+            except:
+                pass
+
     def _connect(self):
-        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        s.settimeout(self.timeout)
-        s.connect((self.host, self.port))
-        return s
+        if hasattr(self, "sock"):
+            return self.sock
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect((self.host, self.port))
+        print(f"Opened socket connection to E2C {self.host} socket server")
+        return self.sock
+
+    def __enter__(self):
+        self.sock = self._connect()
+        return self
+
+    def __exit__(self, exc_type, exc_value, exc_tb):
+        if hasattr(self, "sock"):
+            print("Socket closed successfully")
+            self.sock.close()
+        if exc_type is not None:
+            print(f"Exception occurred: {exc_value}")
+        return False
 
     def _build_request(self, resource_id, bus_id, node_id, can_addr, mode, data=b""):
         # Compose CAN identifier: top 11 bits node_id, lower 18 bits can_addr
@@ -72,21 +94,22 @@ class E2CClient:
 
     def send_request(self, resource_id, bus_id, node_id, can_addr, mode, data=b""):
         req = self._build_request(resource_id, bus_id, node_id, can_addr, mode, data)
-        with self._connect() as s:
-            s.sendall(req)
-            resp = s.recv(13)
-            error_code, data_len, data = self._parse_response(resp)
+        s = self._connect()
+        # with self._connect() as s:
+        s.sendall(req)
+        resp = s.recv(13)
+        error_code, data_len, data = self._parse_response(resp)
 
-            if mode == 2 and error_code == 0:
-                # getNodes: read node list
-                nodes = []
-                for _ in range(data_len):
-                    node_info = s.recv(12)
-                    node_id = struct.unpack(">I", node_info[:4])[0]
-                    serial = node_info[4:12]
-                    nodes.append({"node_id": node_id, "serial": serial})
-                return error_code, nodes
-            return error_code, data[:data_len]
+        if mode == 2 and error_code == 0:
+            # getNodes: read node list
+            nodes = []
+            for _ in range(data_len):
+                node_info = s.recv(12)
+                node_id = struct.unpack(">I", node_info[:4])[0]
+                serial = node_info[4:12]
+                nodes.append({"node_id": node_id, "serial": serial})
+            return error_code, nodes
+        return error_code, data[:data_len]
 
     def get_temperature_c(self, channel, node):
         """
@@ -147,10 +170,16 @@ class E2CClient:
                     f"Channel: {channel}, Node id: {hex(node['node_id']).upper():>5s}, ESN: 0x{node['serial'].hex().upper()}, {map_node(node['node_id'])}"
                 )
 
+        return data
+
     def get_all_nodes(self):
         """
         List all nodes found in all channels.
         """
-
+        data_all = []
         for channel in range(self.E2C_NUM_CHANNELS):
-            self.get_nodes(channel)
+            data = self.get_nodes(channel)
+            if data:
+                data_all.append([channel, data])
+
+        return data_all
