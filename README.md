@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://jlo.cl/images/logo_e2c_client.png" alt="E2C CLIENT">
+</p>
+
 # e2c-client
 
 ALMA Ethernet-To-CAN socket server Python client package for LRU monitoring and control.
