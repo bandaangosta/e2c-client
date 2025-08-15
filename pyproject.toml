@@ -14,6 +14,13 @@ classifiers = [
 license = "LGPL-2.1-only"
 license-files = ["LICEN[CS]E*"]
 
+dependencies = [
+    "typer >= 0.11.0",
+]
+
+[project.scripts]
+e2c-client="e2c_client.__main__:main" 
+
 [project.urls]
 Homepage = "https://bitbucket.alma.cl/projects/ENG/repos/e2c-client"
 Issues = "https://bitbucket.alma.cl/projects/ENG/repos/e2c-client"
