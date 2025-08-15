@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://jlo.cl/images/logo_e2c_client.png" alt="E2C CLIENT">
+  <img src="https://jlo.cl/images/logo_e2c_client.png" alt="E2C CLIENT" height="250">
 </p>
 
 # e2c-client
