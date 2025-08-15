@@ -50,32 +50,33 @@ def request(
     interpret: Optional[str] = typer.Option(
         None, help="Interpret response data as given struct format string"
     ),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
 ):
     try:
-        client = E2CClient(host, port)
-        error, data = client.send_request(
-            resource_id=0,  # ignored, kept in the API for backwards compatibility
-            bus_id=E2CClient.converter(channel),
-            node_id=E2CClient.converter(node),
-            can_addr=E2CClient.converter(rca),
-            mode=0,
-            data=b"",
-        )
-        print(
-            f"Error: {error} ",
-            f"({E2C_ERRORS_DICT.get(error, {}).get('description', '')})",
-        )
-        print("Data: ")
-        print(", ".join(hex(b) for b in data))
-        if interpret:
-            import struct
+        with E2CClient(host, port, verbose=verbose) as client:
+            error, data = client.send_request(
+                resource_id=0,  # ignored, kept in the API for backwards compatibility
+                bus_id=E2CClient.converter(channel),
+                node_id=E2CClient.converter(node),
+                can_addr=E2CClient.converter(rca),
+                mode=0,
+                data=b"",
+            )
+            print(
+                f"Error: {error} ",
+                f"({E2C_ERRORS_DICT.get(error, {}).get('description', '')})",
+            )
+            print("Data: ")
+            print(", ".join(hex(b) for b in data))
+            if interpret:
+                import struct
 
-            try:
-                fmt = interpret.strip()
-                unpacked_data = struct.unpack(fmt, data)
-                print("Interpreted data:\n", unpacked_data[0])
-            except struct.error as e:
-                print(f"Error interpreting data with format '{fmt}': {str(e)}")
+                try:
+                    fmt = interpret.strip()
+                    unpacked_data = struct.unpack(fmt, data)
+                    print("Interpreted data:\n", unpacked_data[0])
+                except struct.error as e:
+                    print(f"Error interpreting data with format '{fmt}': {str(e)}")
     except Exception as e:
         print(f"Error: {str(e)}")
 
@@ -88,13 +89,14 @@ def temperature(
     port: Optional[int] = typer.Option(2000, help="E2C socket server port"),
     channel: Optional[str] = typer.Option(None, help="LRU channel number"),
     node: Optional[str] = typer.Option(None, help="LRU node address"),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
 ):
     try:
-        client = E2CClient(host, port)
-        temp = client.get_temperature_c(
-            E2CClient.converter(channel), E2CClient.converter(node)
-        )
-        print(f"Temperature: {temp} [C]")
+        with E2CClient(host, port, verbose=verbose) as client:
+            temp = client.get_temperature_c(
+                E2CClient.converter(channel), E2CClient.converter(node)
+            )
+            print(f"Temperature: {temp} [C]")
     except Exception as e:
         print(f"Error: {str(e)}")
 
@@ -103,9 +105,10 @@ def temperature(
 def nodes(
     host: Optional[str] = typer.Option(None, help="E2C hostname or IP address"),
     port: Optional[int] = typer.Option(2000, help="E2C socket server port"),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
 ):
     try:
-        client = E2CClient(host, port)
-        client.get_all_nodes()
+        with E2CClient(host, port, verbose=verbose) as client:
+            client.get_all_nodes()
     except Exception as e:
         print(f"Error: {str(e)}")

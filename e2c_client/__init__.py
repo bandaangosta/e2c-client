@@ -41,10 +41,11 @@ class E2CClient:
         int(foo[2:], base=16) if foo.lower().strip().startswith("0x") else int(foo)
     )
 
-    def __init__(self, host, port=2000, timeout=5):
+    def __init__(self, host, port=2000, timeout=5, verbose=True):
         self.host = host
         self.port = port
         self.timeout = timeout
+        self.verbose = verbose
 
     def __del__(self):
         if hasattr(self, "sock"):
@@ -59,7 +60,8 @@ class E2CClient:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.settimeout(self.timeout)
         self.sock.connect((self.host, self.port))
-        print(f"Opened socket connection to E2C {self.host} socket server")
+        if self.verbose:
+            print(f"Opened socket connection to E2C {self.host} socket server")
         return self.sock
 
     def __enter__(self):
@@ -68,13 +70,16 @@ class E2CClient:
 
     def __exit__(self, exc_type, exc_value, exc_tb):
         if hasattr(self, "sock"):
-            print("Socket closed successfully")
+            if self.verbose:
+                print("Socket closed successfully")
             self.sock.close()
         if exc_type is not None:
             print(f"Exception occurred: {exc_value}")
         return False
 
     def _build_request(self, resource_id, bus_id, node_id, can_addr, mode, data=b""):
+        """See the E2C protocol specification (ALMA-70.35.10.14-00.00.00.00-A-ICD) for details."""
+
         # Compose CAN identifier: top 11 bits node_id, lower 18 bits can_addr
         can_id = (((node_id + 1) & 0x7FF) << 18) | (can_addr & 0x3FFFF)
         req = bytearray(18)
@@ -95,7 +100,6 @@ class E2CClient:
     def send_request(self, resource_id, bus_id, node_id, can_addr, mode, data=b""):
         req = self._build_request(resource_id, bus_id, node_id, can_addr, mode, data)
         s = self._connect()
-        # with self._connect() as s:
         s.sendall(req)
         resp = s.recv(13)
         error_code, data_len, data = self._parse_response(resp)

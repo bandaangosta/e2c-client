@@ -34,19 +34,20 @@ def request(
     node: Optional[str] = typer.Option(None, help="LRU node address"),
     rca: Optional[str] = typer.Option(None, help="Control request RCA"),
     data: Optional[str] = typer.Option(None, help="Data to send in control request (space-separated int or hex values)"),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
 ):
     try:
-        client = E2CClient(host, port)
-        error, data = client.send_request(
-            resource_id=0,
-            bus_id=E2CClient.converter(channel),
-            node_id=E2CClient.converter(node),
-            can_addr=E2CClient.converter(rca),
-            mode=1,  # control mode
-            data=struct.pack(f"{len(data.split(" "))}B", *[E2CClient.converter(item) for item in data.split(" ")]),
-        )
-        print(f"Error: {error}")
-        print("Data: ")
-        print(", ".join(hex(b) for b in data))
+        with E2CClient(host, port, verbose=verbose) as client:
+            error, data = client.send_request(
+                resource_id=0,
+                bus_id=E2CClient.converter(channel),
+                node_id=E2CClient.converter(node),
+                can_addr=E2CClient.converter(rca),
+                mode=1,  # control mode
+                data=struct.pack(f"{len(data.split(" "))}B", *[E2CClient.converter(item) for item in data.split(" ")]),
+            )
+            print(f"Error: {error}")
+            print("Data: ")
+            print(", ".join(hex(b) for b in data))
     except Exception as e:
         print(f"Error: {str(e)}")
