@@ -23,6 +23,7 @@ If installed for user only in an APEx virtual environment, it may be necessary t
     cd e2c-client
     make venv
     source venv/bin/activate
+    pip install -e .
     e2c-client --help
 
 ## Usage
@@ -99,19 +100,18 @@ Set BB attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
 
 #### Python library
     >>> import e2c_client
-    >>> client = e2c_client.E2CClient("dv10-e2c")
-    
-    >>> # LORR on bus 0, node 0x22, relative CAN address 0x30003 (GET_AMBIENT_TEMPERATURE), mode 0 (monitor):
-    >>> error, data = client.send_request(resource_id=0, bus_id=0, node_id=0x22, can_addr=0x30003, mode=0, data=b"")
-    >>> print(", ".join(hex(b) for b in data))
+    >>> with E2CClient(host="dv10-e2c", port=2000, verbose=False) as client:    
+    >>>     # LORR on bus 0, node 0x22, relative CAN address 0x30003 (GET_AMBIENT_TEMPERATURE), mode 0 (monitor):
+    >>>     error, data = client.send_request(resource_id=0, bus_id=0, node_id=0x22, can_addr=0x30003, mode=0, data=b"")
+    >>>     print(", ".join(hex(b) for b in data))
     0x54, 0x0, 0x9, 0x10
     
-    >>> # LORR on bus 0, node 0x22, relative CAN address 0x00082 (SET_CLEAR_FLAGS), mode 1 (control):
-    >>> error, data = client.send_request(resource_id=0, bus_id=0, node_id=0x22, can_addr=0x00082, mode=1, data=b"\x01")
+    >>>     # LORR on bus 0, node 0x22, relative CAN address 0x00082 (SET_CLEAR_FLAGS), mode 1 (control):
+    >>>     error, data = client.send_request(resource_id=0, bus_id=0, node_id=0x22, can_addr=0x00082, mode=1, data=b"\x01")
     
-    >>> # Get E2C internal monitor point (GET_SERIAL_NUMBER, i.e., MAC address):
-    >>> error, data = client.send_request(resource_id=0, bus_id=client.E2C_INTERNAL_CHANNEL,node_id=client.E2C_INTERNAL_NODE, can_addr=0x0000, mode=0, data=b"")
-    >>> print(", ".join(hex(b) for b in data))
+    >>>     # Get E2C internal monitor point (GET_SERIAL_NUMBER, i.e., MAC address):
+    >>>     error, data = client.send_request(resource_id=0, bus_id=client.E2C_INTERNAL_CHANNEL,node_id=client.E2C_INTERNAL_NODE, can_addr=0x0000, mode=0, data=b"")
+    >>>     print(", ".join(hex(b) for b in data))
     0x0, 0xc, 0x69, 0xff, 0x0, 0xad, 0x0, 0x0
 
 ## TODO
