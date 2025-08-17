@@ -81,26 +81,6 @@ def request(
         print(f"Error: {str(e)}")
 
 
-@monitor_app.command(
-    "temperature", short_help="Perform AMB monitor request for AMBSI temperature"
-)
-def temperature(
-    host: Optional[str] = typer.Option(None, help="E2C hostname or IP address"),
-    port: Optional[int] = typer.Option(2000, help="E2C socket server port"),
-    channel: Optional[str] = typer.Option(None, help="LRU channel number"),
-    node: Optional[str] = typer.Option(None, help="LRU node address"),
-    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
-):
-    try:
-        with E2CClient(host, port, verbose=verbose) as client:
-            temp = client.get_temperature_c(
-                E2CClient.converter(channel), E2CClient.converter(node)
-            )
-            print(f"Temperature: {temp} [C]")
-    except Exception as e:
-        print(f"Error: {str(e)}")
-
-
 @monitor_app.command("nodes", short_help="List all CAN nodes reported by E2C host")
 def nodes(
     host: Optional[str] = typer.Option(None, help="E2C hostname or IP address"),
