@@ -36,14 +36,18 @@ Following is a non-exhaustive list of available commands, for illustrative purpo
 ### Monitor-related commands
 
     e2c-client monitor --help
-    e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> # perform AMB monitor request
-    e2c-client monitor temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
+    e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> # perform AMB monitor request    
     e2c-client monitor nodes --host <host> # list all nodes and ESNs reported by E2C
 
 ### Control-related commands
 
     e2c-client control --help
     e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> --data <data> # perform AMB control request
+
+### General-purpose tools
+    e2c-client tools temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
+    e2c-client tools revision --host <host>
+    e2c-client tools revision --all
 
 ### Examples
 #### Command-line client

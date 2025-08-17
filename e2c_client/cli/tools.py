@@ -5,6 +5,8 @@ from typing import Optional
 from e2c_client import E2CClient
 from e2c_client.lib.utils.e2c_errors import E2C_ERRORS_DICT
 from e2c_client.lib.utils.hosts import ALL_E2C_APE
+from rich.table import Table
+from rich.console import Console
 
 tools_app = typer.Typer(short_help="E2C utility commands")
 
@@ -12,21 +14,16 @@ tools_app = typer.Typer(short_help="E2C utility commands")
 @tools_app.callback()
 def tools_app_callback():
     """
-    Perform utility function calls for E2C-controlled devices.
+    General-purpose functions for E2C-controlled devices.
 
     Usage:
 
     \b
     e2c-client tools --help
-    e2c-client tools request --host <host> --channel <channel> --node <node>
+    e2c-client tools temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
+    e2c-client tools revision --host <host>
+    e2c-client tools revision --all
 
-    Example:
-    Get attenuators on IFP0 of DA63. Returns: A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
-
-    $ e2c-client monitor request --host da63-e2c --channel 0 --node 0x29 --rca 0x0101
-    Error: 0  (No error)
-    Data:
-    0x60, 0x64, 0x48, 0x44
 
     """
 
@@ -96,9 +93,19 @@ def revision(
         except Exception as e:
             print(f"Error: {str(e)}")
     else:
+        console = Console()
+        console.print("[yellow]Please, wait...[/yellow]")
+        table = Table(title="E2C Revision Information")
+        table.add_column("Host", style="bold")
+        table.add_column("Protocol Revision")
+        table.add_column("Software Revision")
+        table.add_column("U-Boot Revision")
+        table.add_column("Errors")
+
         try:
             for e2c_host in ALL_E2C_APE:
-                print(f"\nHost: {e2c_host}")
+                protocol_rev = software_rev = uboot_rev = ""
+                errors = []
                 try:
                     with E2CClient(
                         e2c_host, port, timeout=1, verbose=verbose
@@ -112,24 +119,31 @@ def revision(
                                 mode=0,
                                 data=b"",
                             )
-
-                            if error == 0:
-                                rev = ".".join(str(b) for b in data)
-                                if rca == 0x30000:
-                                    print(f"Protocol revision: {rev}")
-                                elif rca == 0x30004:
-                                    print(f"Software revision: {rev}")
-                                elif rca == 0x30005:
-                                    print(f"U-Boot revision: {rev}")
-                            else:
-                                print(
-                                    f"Error retrieving revision for RCA {hex(rca)}: {error} "
-                                    f"({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
+                            rev = ".".join(str(b) for b in data) if error == 0 else ""
+                            if rca == 0x30000:
+                                protocol_rev = rev
+                            elif rca == 0x30004:
+                                software_rev = rev
+                            elif rca == 0x30005:
+                                uboot_rev = rev
+                            if error != 0:
+                                errors.append(
+                                    f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
                                 )
                 except TimeoutError:
-                    print(f"Timeout connecting to {e2c_host}. Skipping...")
+                    errors.append("Timeout connecting")
                 except socket.gaierror:
-                    print(f"{e2c_host} not found. Skipping...")
+                    errors.append("Host not found")
+                except Exception as e:
+                    errors.append(str(e))
 
+                table.add_row(
+                    e2c_host,
+                    protocol_rev,
+                    software_rev,
+                    uboot_rev,
+                    "\n".join(errors) if errors else "-",
+                )
+            console.print(table)
         except Exception as e:
             print(f"Error: {str(e)}")
