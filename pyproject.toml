@@ -15,7 +15,8 @@ license = "LGPL-2.1-only"
 license-files = ["LICEN[CS]E*"]
 
 dependencies = [
-    "typer >= 0.11.0",
+    "typer>=0.11.0",
+    "rich>=10.13.0"
 ]
 
 [project.scripts]

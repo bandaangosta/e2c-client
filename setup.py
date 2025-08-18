@@ -20,7 +20,7 @@ setuptools.setup(
         ],
     },
     license="LGPL-2.1-only",
-    install_requires=["typer>=0.11.0"],
+    install_requires=["typer>=0.11.0", "rich>=10.13.0"],
     extras_require={"test": ["pytest"]},
     classifiers=[
         "Programming Language :: Python :: 3",
