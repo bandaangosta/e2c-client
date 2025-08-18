@@ -20,7 +20,7 @@ def monitor_app_callback():
 
     Example:
     Set attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
-    
+
     e2c-client control request --host da63-e2c --channel 0 --node 0x29 --rca 0x0181 --data "0x60 0x64 0x48 0x44"
 
     """
@@ -33,7 +33,9 @@ def request(
     channel: Optional[str] = typer.Option(None, help="LRU channel number"),
     node: Optional[str] = typer.Option(None, help="LRU node address"),
     rca: Optional[str] = typer.Option(None, help="Control request RCA"),
-    data: Optional[str] = typer.Option(None, help="Data to send in control request (space-separated int or hex values)"),
+    data: Optional[str] = typer.Option(
+        None, help="Data to send in control request (space-separated int or hex values)"
+    ),
     verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
 ):
     try:
@@ -44,7 +46,10 @@ def request(
                 node_id=E2CClient.converter(node),
                 can_addr=E2CClient.converter(rca),
                 mode=1,  # control mode
-                data=struct.pack(f"{len(data.split(" "))}B", *[E2CClient.converter(item) for item in data.split(" ")]),
+                data=struct.pack(
+                    f"{len(data.split(' '))}B",
+                    *[E2CClient.converter(item) for item in data.split(" ")],
+                ),
             )
             print(f"Error: {error}")
             print("Data: ")
