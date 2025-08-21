@@ -147,3 +147,38 @@ def revision(
             console.print(table)
         except Exception as e:
             print(f"Error: {str(e)}")
+
+
+@tools_app.command("cryo", short_help="Perform AMB monitor request for Cryostat status")
+def cryo(
+    host: Optional[str] = typer.Option(None, help="E2C hostname or IP address"),
+    port: Optional[int] = typer.Option(2000, help="E2C socket server port"),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
+    all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"
+    ),
+):
+    rcas = [
+
+    ]
+
+@tools_app.command("cmpr", short_help="Perform AMB monitor request for Compressor status")
+def cmpr(
+    host: Optional[str] = typer.Option(None, help="E2C hostname or IP address"),
+    port: Optional[int] = typer.Option(2000, help="E2C socket server port"),
+    verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
+    all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"),
+):
+    rcas = [
+        # Compressor Drive: GET_COMPRESSOR_DRIVE_INDICATION_ON: 0x0000A
+        # Compressor Interlock: GET_COMPRESSOR_INTERLOCK_OVERRIDE: 0x0000F
+        # Line Preassure: (GET_COMPRESSOR_SUPLY_PREASSURE, GET_COMPRESSOR_RET_PREASSURE): 0x00007, 0x00005
+        # Compressor Temp: (GET_COMPRESSOR_TEMP_1, GET_COMPRESSOR_TEMP_2, GET_COMPRESSOR_TEMP_3, GET_COMPRESSOR_TEMP_4): 0x00001, 0x00002, 0x00003, 0x00004
+        # Compressor Aux 2: GET_COMPRESSOR_AUX_2: 0x00006
+        # Compressor ECU Type: GET_COMPRESSOR_ECU_TYPE: 0x00010
+        # Time since last power: (GET_COMPRESSOR_TIME_SINCE_LAST_POWER_ON, GET_COMPRESSOR_TIME_SINCE_LAST_POWER_OFF): 0x00013, 0x00014
+
+        # Fault Status Error: GET_COMPRESSOR_FAULT_STATUS_ERROR: 0x00011
+        # Compressor Alarms: (GET_COMPRESSOR_PREASURE_ALARM, GET_COMPRESSOR_TEMP_ALARM): 0x00008, 0x00009
+        # Compressor ICCU Error: (GET_COMPRESSOR_ICCU_STATUS_ERROR, GET_COMPRESSOR_ICCU_CABLE_DETECT_ERROR): 0x0000B, 0x0000C
+        # Compressor FETIM Error: (GET_COMPRESSOR_FETIM_STATUS_ERROR, GET_COMPRESSOR_FETIM_CABLE_ERROR): 0x0000D, 0x0000E
+    ]
