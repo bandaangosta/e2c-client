@@ -158,8 +158,37 @@ def cryo(
     ),
 ):
     rcas = [
+        # - Status -
+        0x0c048, # Suply Current: GET_SUPPLY_CURRENT_230v
+        # TODO: This is not a direct hw monitor point: # Pumping substate: getPumpingSubstate
+        0x0c034, # Backing pump: GET_BACKING_PUMP_ENABLE,
+        # The following values are only available with the backing pump ON.
+        0x0c038, # Turbo pump: GET_TURBO_PUMP_ENABLE
+        0x0c03a, # Turbo pump speed: GET_TURBO_PUMP_SPEED
+        0x0c03c, # Gate valve: GET_GATE_VALVE_STATE
+        0x0c040, # Solenoid valve: GET_SOLENOID_VALVE_STAT
 
+        # - Temperature -
+        0x0c000, #  0: 4K cryocooler: GET_TEMP0_TEMP
+        0x0c004, #  1: 4K plate near link1: GET_TEMP1_TEMP
+        0x0c008, #  2: 4K plate near link2: GET_TEMP2_TEMP
+        0x0c00c, #  3: 4K plate far side1: GET_TEMP3_TEMP
+        0x0c010, #  4: 4K plate far side2: GET_TEMP4_TEMP
+        0x0c014, #  5: 15K cryocooler: GET_TEMP5_TEMP
+        0x0c018, #  6: 15K plate near link: GET_TEMP6_TEMP
+        0x0c01c, #  7: 15K plate far side: GET_TEMP7_TEMP
+        0x0c020, #  8: 15K shield top: GET_TEMP8_TEMP
+        0x0c024, #  9: 110K cryocooler: GET_TEMP9_TEMP
+        0x0c028, # 10: 110K plate near link: GET_TEMP10_TEMP
+        0x0c02c, # 11: 110K plate far side: GET_TEMP11_TEMP
+        0x0c030, # 12: 110K shield top: GET_TEMP12_TEMP
+
+        # - Vacuum Gauge -
+        0x0c046, # Vacuum gauge: GET_VACUUM_GAUGE_ENABLE
+        0x0c044, # Sensor 0: GET_VACUUM_GAUGE_SENSOR0_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
+        0x0c045, # Sensor 1: GET_VACUUM_GAUGE_SENSOR1_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
     ]
+
 
 @tools_app.command("cmpr", short_help="Perform AMB monitor request for Compressor status")
 def cmpr(
