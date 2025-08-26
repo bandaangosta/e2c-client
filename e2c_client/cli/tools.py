@@ -189,6 +189,158 @@ def cryo(
         0x0c045, # Sensor 1: GET_VACUUM_GAUGE_SENSOR1_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
     ]
 
+    if all:
+        hosts = ALL_E2C_APE
+    else:
+        hosts = [host]
+
+    console = Console()
+    console.print("[yellow]Please, wait...[/yellow]")
+
+    table = Table(title="Cryostat AMB Monitor request")
+    table.add_column("Host", style="bold")
+    table.add_section() # Status
+    table.add_column("Suply Current")
+    table.add_column("Pumping substate")
+    table.add_column("Backing pump")
+    table.add_column("Turbo pump")
+    table.add_column("Turbo pump speed")
+    table.add_column("Gate valve")
+    table.add_column("Solenoid valve")
+    table.add_section() # Temperature
+    table.add_row(" 0: 4K cryocooler")
+    table.add_row(" 1: 4K plate near link1")
+    table.add_row(" 2: 4K plate near link2")
+    table.add_row(" 3: 4K plate far side1")
+    table.add_row(" 4: 4K plate far side2")
+    table.add_row(" 5: 15K cryocooler")
+    table.add_row(" 6: 15K plate near link")
+    table.add_row(" 7: 15K plate far side")
+    table.add_row(" 8: 15K shield top")
+    table.add_row(" 9: 110K cryocooler")
+    table.add_row("10: 110K plate near link")
+    table.add_row("11: 110K plate far side")
+    table.add_row("12: 110K shield top")
+    table.add_section() # Vacuum Gauge
+    table.add_row("Vacuum gauge")
+    table.add_row("Sensor 0")
+    table.add_row("Sensor 1")
+    table.add_section()
+    table.add_column("Errors")
+
+    for host in hosts:
+        suply_current, pumping_substate, backing_pump, turbo_pump, \
+        turbo_pump_speed, gate_valve, solenoid_valve, temp0, temp1, \
+        temp2, temp3, temp4, temp5, temp6, temp7, temp8, temp9, temp10, \
+        temp11, temp12, vacuum_gauge, sensor0, sensor1 = ""
+
+        errors = []
+        try:
+            with E2CClient(
+                e2c_host, port, timeout=1, verbose=verbose
+            ) as client:
+                for rca in rcas:
+                    error, data = client.send_request(
+                        resource_id=0,
+                        bus_id=client.E2C_INTERNAL_CHANNEL,
+                        node_id=client.E2C_INTERNAL_NODE,
+                        can_addr=rca,
+                        mode=0,
+                        data=b"",
+                    )
+
+                    if error == 0:
+                        r = ".".join(str(b) for b in data)
+                        # TODO: Interpret inputs to match CMPR.STATUS()
+                        if rca == 0x0c048:
+                            suply_current = r
+                        elif rca == "#TODO":
+                            # TODO
+                            pumping_substate = "UNKNOWN"
+                        elif rca == 0x0c034:
+                            backing_pump = r
+                        elif rca == 0x0c038:
+                            turbo_pump = r
+                        elif rca == 0x0c03a:
+                            turbo_pump_speed = r
+                        elif rca == 0x0c03c:
+                            gate_valve = r
+                        elif rca == 0x0c040:
+                            solenoid_valve = r
+                        elif rca == 0x0c000:
+                            temp0 = r
+                        elif rca == 0x0c004:
+                            temp1 = r
+                        elif rca == 0x0c008:
+                            temp2 = r
+                        elif rca == 0x0c00c:
+                            temp3 = r
+                        elif rca == 0x0c010:
+                            temp4 = r
+                        elif rca == 0x0c014:
+                            temp5 = r
+                        elif rca == 0x0c018:
+                            temp6 = r
+                        elif rca == 0x0c01c:
+                            temp7 = r
+                        elif rca == 0x0c020:
+                            temp8 = r
+                        elif rca == 0x0c024:
+                            temp9 = r
+                        elif rca == 0x0c028:
+                            temp10 = r
+                        elif rca == 0x0c02c:
+                            temp11 = r
+                        elif rca == 0x0c030:
+                            temp12 = r
+                        elif rca == 0x0c046:
+                            vacuum_gauge = r
+                        elif rca == 0x0c044:
+                            sensor0 = r
+                        elif rca == 0x0c045:
+                            sensor0 = r
+                    else:
+                        errors.append(
+                            f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
+                        )
+
+        except TimeoutError:
+            errors.append("Timeout connecting")
+        except socket.gaierror:
+            errors.append("Host not found")
+        except Exception as e:
+            errors.append(str(e))
+
+        table.add_row(
+            host,
+            suply_current,
+            pumping_substate,
+            backing_pump,
+            turbo_pump,
+            turbo_pump_speed,
+            gate_valve,
+            solenoid_valve,
+            temp0,
+            temp1,
+            temp2,
+            temp3,
+            temp4,
+            temp5,
+            temp6,
+            temp7,
+            temp8,
+            temp9,
+            temp10,
+            temp11,
+            temp12,
+            vacuum_gauge,
+            sensor0,
+            sensor1,
+            "\n".join(errors) if errors else "-",
+        )
+
+    console.print(table)
+
 
 @tools_app.command("cmpr", short_help="Perform AMB monitor request for Compressor status")
 def cmpr(
@@ -219,9 +371,52 @@ def cmpr(
         0x0000E  # Compressor FETIM Error: GET_COMPRESSOR_FETIM_CABLE_ERROR
     ]
 
-    if not all:
+    if all:
+        hosts = ALL_E2C_APE
+    else:
+        hosts = [host]
+
+    console = Console()
+    console.print("[yellow]Please, wait...[/yellow]")
+
+    table = Table(title="Compressor AMB Monitor request")
+    table.add_column("Host", style="bold")
+    table.add_section() # Status
+    table.add_column("Compressor Drive")
+    table.add_column("Compressor Interlock")
+    table.add_column("Line Pressure Suply")
+    table.add_column("Line Pressure Return")
+    table.add_column("Compressor Temp 1")
+    table.add_column("Compressor Temp 2")
+    table.add_column("Compressor Temp 3")
+    table.add_column("Compressor Temp 4")
+    table.add_column("Compressor Aux 2")
+    table.add_column("Compressor ECU Type")
+    table.add_column("Time since last power ON")
+    table.add_column("Time since last power OFF")
+    table.add_section() # Alarms
+    table.add_column("Fault Status Error")
+    table.add_column("Compressor Alarms Pressure")
+    table.add_column("Compressor Alarms Temperature")
+    table.add_column("Compressor ICCU Error Status")
+    table.add_column("Compressor ICCU Error Cable")
+    table.add_column("Compressor FETIM Error Status")
+    table.add_column("Compressor FETIM Error Cable")
+    table.add_section()
+    table.add_column("Errors")
+
+    for host in hosts:
+        comp_drive, comp_interlock, pressure_suply, pressure_return, \
+        comp_temp1, comp_temp2, comp_temp3, comp_temp4, comp_aux2, \
+        comp_ecu, time_since_on, time_since_off, fault_status, \
+        alarm_pressure, alarm_temperature, iccu_status, iccu_cable, \
+        fetim_status, fetim_cable = ""
+
+        errors = []
         try:
-            with E2CClient(host, port, verbose=verbose) as client:
+            with E2CClient(
+                host, port, timeout=1, verbose=verbose
+            ) as client:
                 for rca in rcas:
                     error, data = client.send_request(
                         resource_id=0,
@@ -236,180 +431,78 @@ def cmpr(
                         r = ".".join(str(b) for b in data)
                         # TODO: Interpret inputs to match CMPR.STATUS()
                         if rca == 0x0000A:
-                            print(f"Compressor Drive: {r}")
+                            comp_drive = r
                         elif rca == 0x0000F:
-                            print(f"Compressor Interlock: {r}")
+                            comp_interlock = r
                         elif rca == 0x00007:
-                            print(f"Line Preassure Suply: {r}")
+                            pressure_suply = r
                         elif rca == 0x00005:
-                            print(f"Line Preassure Return: {r}")
+                            pressure_return = r
                         elif rca == 0x00001:
-                            print(f"Compressor Temp 1: {r}")
+                            comp_temp1 = r
                         elif rca == 0x00002:
-                            print(f"Compressor Temp 2: {r}")
+                            comp_temp2 = r
                         elif rca == 0x00003:
-                            print(f"Compressor Temp 3: {r}")
+                            comp_temp3 = r
                         elif rca == 0x00004:
-                            print(f"Compressor Temp 4: {r}")
+                            comp_temp4 = r
                         elif rca == 0x00006:
-                            print(f"Compressor Aux 2: {r}")
+                            comp_aux2 = r
                         elif rca == 0x00010:
-                            print(f"Compressor ECU Type: {r}")
+                            comp_ecu = r
                         elif rca == 0x00013:
-                            print(f"Time since last power ON: {r}")
+                            time_since_on = r
                         elif rca == 0x00014:
-                            print(f"Time since last power OFF: {r}")
+                            time_since_off = r
                         elif rca == 0x00011:
-                            print(f"Fault Status Error: {r}")
+                            fault_status = r
                         elif rca == 0x00008:
-                            print(f"Compressor Alarms Pressure: {r}")
+                            alarm_pressure = r
                         elif rca == 0x00009:
-                            print(f"Compressor Alarms Temperature: {r}")
+                            alarm_temperature = r
                         elif rca == 0x0000B:
-                            print(f"Compressor ICCU Error Status: {r}")
+                            iccu_status = r
                         elif rca == 0x0000C:
-                            print(f"Compressor ICCU Error Cable: {r}")
+                            iccu_cable = r
                         elif rca == 0x0000D:
-                            print(f"Compressor FETIM Error Status: {r}")
+                            fetim_status = r
                         elif rca == 0x0000E:
-                            print(f"Compressor FETIM Error Cable: {r}")
-
+                            fetim_cable = r
                     else:
-                        print(
-                            f"Error performing AMB Monitor request for RCA {hex(rca)}: {error} "
-                            f"({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
+                        errors.append(
+                            f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
                         )
 
+        except TimeoutError:
+            errors.append("Timeout connecting")
+        except socket.gaierror:
+            errors.append("Host not found")
         except Exception as e:
-            print(f"Error: {str(e)}")
+            errors.append(str(e))
 
-    else:
-        console = Console()
-        console.print("[yellow]Please, wait...[/yellow]")
-        table = Table(title="Compressor AMB Monitor request")
-        table.add_column("Host", style="bold")
-        table.add_column("Compressor Drive")
-        table.add_column("Compressor Interlock")
-        table.add_column("Line Pressure Suply")
-        table.add_column("Line Pressure Return")
-        table.add_column("Compressor Temp 1")
-        table.add_column("Compressor Temp 2")
-        table.add_column("Compressor Temp 3")
-        table.add_column("Compressor Temp 4")
-        table.add_column("Compressor Aux 2")
-        table.add_column("Compressor ECU Type")
-        table.add_column("Time since last power ON")
-        table.add_column("Time since last power OFF")
-        table.add_column("Fault Status Error")
-        table.add_column("Compressor Alarms Pressure")
-        table.add_column("Compressor Alarms Temperature")
-        table.add_column("Compressor ICCU Error Status")
-        table.add_column("Compressor ICCU Error Cable")
-        table.add_column("Compressor FETIM Error Status")
-        table.add_column("Compressor FETIM Error Cable")
-        table.add_column("Errors")
+        table.add_row(
+            host,
+            comp_drive,
+            comp_interlock,
+            pressure_suply,
+            pressure_return,
+            comp_temp1,
+            comp_temp2,
+            comp_temp3,
+            comp_temp4,
+            comp_aux2,
+            comp_ecu,
+            time_since_on,
+            time_since_off,
+            fault_status,
+            alarm_pressure,
+            alarm_temperature,
+            iccu_status,
+            iccu_cable,
+            fetim_status,
+            fetim_cable,
+            "\n".join(errors) if errors else "-",
+        )
 
-        try:
-            for e2c_host in ALL_E2C_APE:
-                comp_drive, comp_interlock, pressure_suply, pressure_return, \
-                comp_temp1, comp_temp2, comp_temp3, comp_temp4, comp_aux2, \
-                comp_ecu, time_since_on, time_since_off, fault_status, \
-                alarm_pressure, alarm_temperature, iccu_status, iccu_cable, \
-                fetim_status, fetim_cable = ""
-
-                errors = []
-                try:
-                    with E2CClient(
-                        e2c_host, port, timeout=1, verbose=verbose
-                    ) as client:
-                        for rca in rcas:
-                            error, data = client.send_request(
-                                resource_id=0,
-                                bus_id=client.E2C_INTERNAL_CHANNEL,
-                                node_id=client.E2C_INTERNAL_NODE,
-                                can_addr=rca,
-                                mode=0,
-                                data=b"",
-                            )
-
-                            if error == 0:
-                                r = ".".join(str(b) for b in data)
-                                # TODO: Interpret inputs to match CMPR.STATUS()
-                                if rca == 0x0000A:
-                                    comp_drive = r
-                                elif rca == 0x0000F:
-                                    comp_interlock = r
-                                elif rca == 0x00007:
-                                    pressure_suply = r
-                                elif rca == 0x00005:
-                                    pressure_return = r
-                                elif rca == 0x00001:
-                                    comp_temp1 = r
-                                elif rca == 0x00002:
-                                    comp_temp2 = r
-                                elif rca == 0x00003:
-                                    comp_temp3 = r
-                                elif rca == 0x00004:
-                                    comp_temp4 = r
-                                elif rca == 0x00006:
-                                    comp_aux2 = r
-                                elif rca == 0x00010:
-                                    comp_ecu = r
-                                elif rca == 0x00013:
-                                    time_since_on = r
-                                elif rca == 0x00014:
-                                    time_since_off = r
-                                elif rca == 0x00011:
-                                    fault_status = r
-                                elif rca == 0x00008:
-                                    alarm_pressure = r
-                                elif rca == 0x00009:
-                                    alarm_temperature = r
-                                elif rca == 0x0000B:
-                                    iccu_status = r
-                                elif rca == 0x0000C:
-                                    iccu_cable = r
-                                elif rca == 0x0000D:
-                                    fetim_status = r
-                                elif rca == 0x0000E:
-                                    fetim_cable = r
-                            else:
-                                errors.append(
-                                    f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
-                                )
-
-                except TimeoutError:
-                    errors.append("Timeout connecting")
-                except socket.gaierror:
-                    errors.append("Host not found")
-                except Exception as e:
-                    errors.append(str(e))
-
-                table.add_row(
-                    e2c_host,
-                    comp_drive,
-                    comp_interlock,
-                    pressure_suply,
-                    pressure_return,
-                    comp_temp1,
-                    comp_temp2,
-                    comp_temp3,
-                    comp_temp4,
-                    comp_aux2,
-                    comp_ecu,
-                    time_since_on,
-                    time_since_off,
-                    fault_status,
-                    alarm_pressure,
-                    alarm_temperature,
-                    iccu_status,
-                    iccu_cable,
-                    fetim_status,
-                    fetim_cable,
-                    "\n".join(errors) if errors else "-",
-                )
-            console.print(table)
-
-        except Exception as e:
-            print(f"Error: {str(e)}")
+    console.print(table)
 
