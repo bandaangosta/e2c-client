@@ -399,6 +399,8 @@ def cmpr(
     verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
     all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"),
 ):
+    """See ALMA-40.04.05.00-70.35.25.00-B-ICD for references"""
+
     _CHANNEL = 3
     _NODE = 0x25
 
