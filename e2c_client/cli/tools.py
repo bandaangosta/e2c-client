@@ -484,7 +484,7 @@ def cmpr(
                         if rca == 0x0000A:
                             comp_drive = (Text("ON", style="bold green") if bit0 else Text("OFF", style="bold red"))
                         elif rca == 0x0000F:
-                            comp_interlock = ("Override Mode" if bit0 else "Nominal")
+                            comp_interlock = ("Override" if bit0 else "Nominal")
                         elif rca == 0x00007:
                             pressure_suply = str(ValueUnit("%2.2f" % parse_float(data), "MPa"))
                         elif rca == 0x00005:
@@ -499,8 +499,7 @@ def cmpr(
                             comp_temp4 = str(ValueUnit("%2.2f" % (parse_float(data) + 273.0), "K"))
                         elif rca == 0x00006:
                             slope = 4.0
-                            aux = parse_float(data)*slope
-                            comp_aux2 = str(ValueUnit("%2.2f" % parse_float(data), "mA"))
+                            comp_aux2 = Text(str(ValueUnit("%2.2f" % parse_float(data)*slope, "mA")))
                         elif rca == 0x00010:
                             comp_ecu = ("Japanese unit" if bit0 else "European unit")
                         elif rca == 0x00013:
