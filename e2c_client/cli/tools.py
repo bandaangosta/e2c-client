@@ -1,12 +1,14 @@
 import socket
 import typer
 from typing import Optional
+from datetime import datetime
 
 from e2c_client import E2CClient
 from e2c_client.lib.utils.e2c_errors import E2C_ERRORS_DICT
 from e2c_client.lib.utils.hosts import ALL_E2C_APE
-from e2c_client.lib.utils.parse import parse_float, parse_int, parse_uint
+from e2c_client.lib.utils.parse import parse_float, parse_uint, parse_uchar
 from e2c_client.lib.utils.format import ValueUnit
+
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
@@ -160,36 +162,42 @@ def cryo(
     all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"
     ),
 ):
+    """See ALMA-40.00.00.00-70.35.25.00-E-ICD for references"""
+
+    _CHANNEL = 1
+    _NODE = 0x13
+    _BASE_ADDR = 0x00000
+
     rcas = [
         # - Status -
-        0x0c048, # Suply Current: GET_SUPPLY_CURRENT_230v
-        # TODO: This is not a direct hw monitor point: # Pumping substate: getPumpingSubstate
-        0x0c034, # Backing pump: GET_BACKING_PUMP_ENABLE,
+        _BASE_ADDR + 0x0c048, # Suply Current: GET_SUPPLY_CURRENT_230v
+        _BASE_ADDR + 0x0c034, # Backing pump: GET_BACKING_PUMP_ENABLE,
+
         # The following values are only available with the backing pump ON.
-        0x0c038, # Turbo pump: GET_TURBO_PUMP_ENABLE
-        0x0c03a, # Turbo pump speed: GET_TURBO_PUMP_SPEED
-        0x0c03c, # Gate valve: GET_GATE_VALVE_STATE
-        0x0c040, # Solenoid valve: GET_SOLENOID_VALVE_STAT
+        _BASE_ADDR + 0x0c038, # Turbo pump: GET_TURBO_PUMP_ENABLE
+        _BASE_ADDR + 0x0c03a, # Turbo pump speed: GET_TURBO_PUMP_SPEED
+        _BASE_ADDR + 0x0c03c, # Gate valve: GET_GATE_VALVE_STATE
+        _BASE_ADDR + 0x0c040, # Solenoid valve: GET_SOLENOID_VALVE_STAT
 
         # - Temperature -
-        0x0c000, #  0: 4K cryocooler: GET_TEMP0_TEMP
-        0x0c004, #  1: 4K plate near link1: GET_TEMP1_TEMP
-        0x0c008, #  2: 4K plate near link2: GET_TEMP2_TEMP
-        0x0c00c, #  3: 4K plate far side1: GET_TEMP3_TEMP
-        0x0c010, #  4: 4K plate far side2: GET_TEMP4_TEMP
-        0x0c014, #  5: 15K cryocooler: GET_TEMP5_TEMP
-        0x0c018, #  6: 15K plate near link: GET_TEMP6_TEMP
-        0x0c01c, #  7: 15K plate far side: GET_TEMP7_TEMP
-        0x0c020, #  8: 15K shield top: GET_TEMP8_TEMP
-        0x0c024, #  9: 110K cryocooler: GET_TEMP9_TEMP
-        0x0c028, # 10: 110K plate near link: GET_TEMP10_TEMP
-        0x0c02c, # 11: 110K plate far side: GET_TEMP11_TEMP
-        0x0c030, # 12: 110K shield top: GET_TEMP12_TEMP
+        _BASE_ADDR + 0x0c000, #  0: 4K cryocooler: GET_TEMP0_TEMP
+        _BASE_ADDR + 0x0c004, #  1: 4K plate near link1: GET_TEMP1_TEMP
+        _BASE_ADDR + 0x0c008, #  2: 4K plate near link2: GET_TEMP2_TEMP
+        _BASE_ADDR + 0x0c00c, #  3: 4K plate far side1: GET_TEMP3_TEMP
+        _BASE_ADDR + 0x0c010, #  4: 4K plate far side2: GET_TEMP4_TEMP
+        _BASE_ADDR + 0x0c014, #  5: 15K cryocooler: GET_TEMP5_TEMP
+        _BASE_ADDR + 0x0c018, #  6: 15K plate near link: GET_TEMP6_TEMP
+        _BASE_ADDR + 0x0c01c, #  7: 15K plate far side: GET_TEMP7_TEMP
+        _BASE_ADDR + 0x0c020, #  8: 15K shield top: GET_TEMP8_TEMP
+        _BASE_ADDR + 0x0c024, #  9: 110K cryocooler: GET_TEMP9_TEMP
+        _BASE_ADDR + 0x0c028, # 10: 110K plate near link: GET_TEMP10_TEMP
+        _BASE_ADDR + 0x0c02c, # 11: 110K plate far side: GET_TEMP11_TEMP
+        _BASE_ADDR + 0x0c030, # 12: 110K shield top: GET_TEMP12_TEMP
 
         # - Vacuum Gauge -
-        0x0c046, # Vacuum gauge: GET_VACUUM_GAUGE_ENABLE
-        0x0c044, # Sensor 0: GET_VACUUM_GAUGE_SENSOR0_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
-        0x0c045, # Sensor 1: GET_VACUUM_GAUGE_SENSOR1_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
+        _BASE_ADDR + 0x0c046, # Vacuum gauge: GET_VACUUM_GAUGE_ENABLE
+        _BASE_ADDR + 0x0c044, # Sensor 0: GET_VACUUM_GAUGE_SENSOR0_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
+        _BASE_ADDR + 0x0c045, # Sensor 1: GET_VACUUM_GAUGE_SENSOR1_PRESSURE # Note this value is served in 2 formats (pascal, mbar).
     ]
 
     if all:
@@ -200,7 +208,8 @@ def cryo(
     console = Console()
     console.print("[yellow]Please, wait...[/yellow]")
 
-    table = Table(title="Cryostat AMB Monitor request")
+    now = datetime.utcnow()
+    table = Table(title=f"Cryostat AMB Monitor request ({now})")
     table.add_column("Host", style="bold")
     table.add_column("Suply Current")
     table.add_column("Pumping substate")
@@ -209,93 +218,137 @@ def cryo(
     table.add_column("Turbo pump speed")
     table.add_column("Gate valve")
     table.add_column("Solenoid valve")
-    table.add_row(" 0: 4K cryocooler")
-    table.add_row(" 1: 4K plate near link1")
-    table.add_row(" 2: 4K plate near link2")
-    table.add_row(" 3: 4K plate far side1")
-    table.add_row(" 4: 4K plate far side2")
-    table.add_row(" 5: 15K cryocooler")
-    table.add_row(" 6: 15K plate near link")
-    table.add_row(" 7: 15K plate far side")
-    table.add_row(" 8: 15K shield top")
-    table.add_row(" 9: 110K cryocooler")
-    table.add_row("10: 110K plate near link")
-    table.add_row("11: 110K plate far side")
-    table.add_row("12: 110K shield top")
-    table.add_row("Vacuum gauge")
-    table.add_row("Sensor 0")
-    table.add_row("Sensor 1")
+    table.add_column(" 0: 4K cryocooler")
+    table.add_column(" 1: 4K plate near link1")
+    table.add_column(" 2: 4K plate near link2")
+    table.add_column(" 3: 4K plate far side1")
+    table.add_column(" 4: 4K plate far side2")
+    table.add_column(" 5: 15K cryocooler")
+    table.add_column(" 6: 15K plate near link")
+    table.add_column(" 7: 15K plate far side")
+    table.add_column(" 8: 15K shield top")
+    table.add_column(" 9: 110K cryocooler")
+    table.add_column("10: 110K plate near link")
+    table.add_column("11: 110K plate far side")
+    table.add_column("12: 110K shield top")
+    table.add_column("Vacuum gauge")
+    table.add_column("Sensor 0")
+    table.add_column("Sensor 1")
     table.add_column("Errors")
 
     for host in hosts:
         suply_current = pumping_substate = backing_pump = turbo_pump = \
         turbo_pump_speed = gate_valve = solenoid_valve = temp0 = temp1 = \
         temp2 = temp3 = temp4 = temp5 = temp6 = temp7 = temp8 = temp9 = temp10 = \
-        temp11 = temp12 = vacuum_gauge = sensor0 = sensor1 = ""
+        temp11 = temp12 = vacuum_gauge = sensor0 = sensor1 = "N/A"
+
+        # TODO: This is not a direct monitor point --> Pumping substate: getPumpingSubstate
+        # We need to plan a way to get this value.
+        pumping_substate = "UNKNOWN"
 
         errors = []
         try:
             with E2CClient(
-                e2c_host, port, timeout=1, verbose=verbose
+                host, port, timeout=1, verbose=verbose
             ) as client:
                 for rca in rcas:
                     error, data = client.send_request(
                         resource_id=0,
-                        bus_id=1,
-                        node_id=0x13,
+                        bus_id=_CHANNEL,
+                        node_id=_NODE,
                         can_addr=rca,
                         mode=0,
                         data=b"",
                     )
 
                     if error == 0:
+                        status = data[-1]
+                        if status == 253: # Monitor point blocked by hardware.
+                            continue
+                        data = data[:-1] # Remove status byte
+
                         if rca == 0x0c048:
-                            suply_current = r
-                        elif rca == "#TODO":
-                            # TODO
-                            pumping_substate = "UNKNOWN"
+                            suply_current = str(ValueUnit("%2.2f" % parse_float(data), "A"))
                         elif rca == 0x0c034:
-                            backing_pump = r
+                            value = parse_uchar(data)
+                            if value == 0:
+                                backing_pump = "OFF"
+                            elif value == 1:
+                                backing_pump = "ON"
                         elif rca == 0x0c038:
-                            turbo_pump = r
+                            value = parse_uchar(data)
+                            if value == 0:
+                                turbo_pump = "OFF"
+                            elif value == 1:
+                                turbo_pump = "ON"
                         elif rca == 0x0c03a:
-                            turbo_pump_speed = r
+                            value = parse_uchar(data)
+                            if value == 0:
+                                turbo_pump_speed = "Low"
+                            elif value == 1:
+                                turbo_pump_speed = "High"
                         elif rca == 0x0c03c:
-                            gate_valve = r
+                            value = parse_uchar(data)
+                            if value == 0:
+                                gate_valve = "CLOSED"
+                            elif value == 1:
+                                gate_valve = "OPEN"
+                            elif value == 2:
+                                gate_valve = "UNKNOWN"
+                            elif value == 3:
+                                gate_valve = "ERROR"
+                            elif value == 4:
+                                gate_valve = "OVER-CURRENT"
                         elif rca == 0x0c040:
-                            solenoid_valve = r
+                            value = parse_uchar(data)
+                            if value == 0:
+                                solenoid_valve = "CLOSED"
+                            elif value == 1:
+                                solenoid_valve = "OPEN"
+                            elif value == 2:
+                                solenoid_valve = "UNKNOWN"
+                            elif value == 3:
+                                gate_valve = "ERROR"
                         elif rca == 0x0c000:
-                            temp0 = r
+                            temp0 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c004:
-                            temp1 = r
+                            temp1 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c008:
-                            temp2 = r
+                            temp2 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c00c:
-                            temp3 = r
+                            temp3 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c010:
-                            temp4 = r
+                            temp4 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c014:
-                            temp5 = r
+                            temp5 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c018:
-                            temp6 = r
+                            temp6 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c01c:
-                            temp7 = r
+                            temp7 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c020:
-                            temp8 = r
+                            temp8 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c024:
-                            temp9 = r
+                            temp9 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c028:
-                            temp10 = r
+                            temp10 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c02c:
-                            temp11 = r
+                            temp11 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c030:
-                            temp12 = r
+                            temp12 = str(ValueUnit("%2.2f" % parse_float(data), "K"))
                         elif rca == 0x0c046:
-                            vacuum_gauge = r
+                            vacuum_gauge = Text("ON") if parse_uchar(data) == 0 else Text("OFF")
                         elif rca == 0x0c044:
-                            sensor0 = r
+                            scaleVacuumGaugeSensor0Pressure = 100.0
+                            offsetVacuumGaugeSensor0Pressure = 0.0
+                            value = parse_float(data) * scaleVacuumGaugeSensor0Pressure + offsetVacuumGaugeSensor0Pressure
+                            value_mbar = "%.4e" % parse_float(data)
+                            sensor0 = Text(str(ValueUnit(value_mbar, "mbar")))
                         elif rca == 0x0c045:
-                            sensor0 = r
+                            scaleVacuumGaugeSensor1Pressure = 100.0
+                            offsetVacuumGaugeSensor1Pressure = 0.0
+                            value = (parse_float(data) * scaleVacuumGaugeSensor1Pressure) + offsetVacuumGaugeSensor1Pressure
+                            value_mbar = "%.2f" % parse_float(data)
+                            sensor1 = Text(str(ValueUnit(value_mbar, "mbar")))
                     else:
                         errors.append(
                             f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
@@ -347,8 +400,8 @@ def cmpr(
     all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"),
 ):
     _CHANNEL = 3
-    _NODE = 0x25 
-    
+    _NODE = 0x25
+
     rcas = [
         0x0000A, # Compressor Drive: GET_COMPRESSOR_DRIVE_INDICATION_ON
         0x0000F, # Compressor Interlock: GET_COMPRESSOR_INTERLOCK_OVERRIDE
@@ -379,7 +432,8 @@ def cmpr(
     console = Console()
     console.print("[yellow]Please, wait...[/yellow]")
 
-    table = Table(title="Compressor AMB Monitor request")
+    now = datetime.utcnow()
+    table = Table(title=f"Compressor AMB Monitor request ({now})")
     table.add_column("Host", style="bold")
     table.add_column("Compressor Drive")
     table.add_column("Compressor Interlock")
@@ -407,7 +461,7 @@ def cmpr(
         comp_temp1 = comp_temp2 = comp_temp3 = comp_temp4 = comp_aux2 = \
         comp_ecu = time_since_on = time_since_off = fault_status = \
         alarm_pressure = alarm_temperature = iccu_status = iccu_cable = \
-        fetim_status = fetim_cable = ""
+        fetim_status = fetim_cable = "N/A"
 
         errors = []
         try:
