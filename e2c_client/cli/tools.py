@@ -5,8 +5,11 @@ from typing import Optional
 from e2c_client import E2CClient
 from e2c_client.lib.utils.e2c_errors import E2C_ERRORS_DICT
 from e2c_client.lib.utils.hosts import ALL_E2C_APE
-from rich.table import Table
+from e2c_client.lib.utils.parse import parse_float, parse_int, parse_uint
+from e2c_client.lib.utils.format import ValueUnit
 from rich.console import Console
+from rich.table import Table
+from rich.text import Text
 
 tools_app = typer.Typer(short_help="E2C utility commands")
 
@@ -199,7 +202,6 @@ def cryo(
 
     table = Table(title="Cryostat AMB Monitor request")
     table.add_column("Host", style="bold")
-    table.add_section() # Status
     table.add_column("Suply Current")
     table.add_column("Pumping substate")
     table.add_column("Backing pump")
@@ -207,7 +209,6 @@ def cryo(
     table.add_column("Turbo pump speed")
     table.add_column("Gate valve")
     table.add_column("Solenoid valve")
-    table.add_section() # Temperature
     table.add_row(" 0: 4K cryocooler")
     table.add_row(" 1: 4K plate near link1")
     table.add_row(" 2: 4K plate near link2")
@@ -221,18 +222,16 @@ def cryo(
     table.add_row("10: 110K plate near link")
     table.add_row("11: 110K plate far side")
     table.add_row("12: 110K shield top")
-    table.add_section() # Vacuum Gauge
     table.add_row("Vacuum gauge")
     table.add_row("Sensor 0")
     table.add_row("Sensor 1")
-    table.add_section()
     table.add_column("Errors")
 
     for host in hosts:
-        suply_current, pumping_substate, backing_pump, turbo_pump, \
-        turbo_pump_speed, gate_valve, solenoid_valve, temp0, temp1, \
-        temp2, temp3, temp4, temp5, temp6, temp7, temp8, temp9, temp10, \
-        temp11, temp12, vacuum_gauge, sensor0, sensor1 = ""
+        suply_current = pumping_substate = backing_pump = turbo_pump = \
+        turbo_pump_speed = gate_valve = solenoid_valve = temp0 = temp1 = \
+        temp2 = temp3 = temp4 = temp5 = temp6 = temp7 = temp8 = temp9 = temp10 = \
+        temp11 = temp12 = vacuum_gauge = sensor0 = sensor1 = ""
 
         errors = []
         try:
@@ -242,16 +241,14 @@ def cryo(
                 for rca in rcas:
                     error, data = client.send_request(
                         resource_id=0,
-                        bus_id=client.E2C_INTERNAL_CHANNEL,
-                        node_id=client.E2C_INTERNAL_NODE,
+                        bus_id=1,
+                        node_id=0x13,
                         can_addr=rca,
                         mode=0,
                         data=b"",
                     )
 
                     if error == 0:
-                        r = ".".join(str(b) for b in data)
-                        # TODO: Interpret inputs to match CMPR.STATUS()
                         if rca == 0x0c048:
                             suply_current = r
                         elif rca == "#TODO":
@@ -349,6 +346,9 @@ def cmpr(
     verbose: Optional[bool] = typer.Option(False, help="Enable verbose output"),
     all: Optional[bool] = typer.Option(False, help="Obtain information for all E2Cs in APE"),
 ):
+    _CHANNEL = 3
+    _NODE = 0x25 
+    
     rcas = [
         0x0000A, # Compressor Drive: GET_COMPRESSOR_DRIVE_INDICATION_ON
         0x0000F, # Compressor Interlock: GET_COMPRESSOR_INTERLOCK_OVERRIDE
@@ -381,7 +381,6 @@ def cmpr(
 
     table = Table(title="Compressor AMB Monitor request")
     table.add_column("Host", style="bold")
-    table.add_section() # Status
     table.add_column("Compressor Drive")
     table.add_column("Compressor Interlock")
     table.add_column("Line Pressure Suply")
@@ -394,7 +393,6 @@ def cmpr(
     table.add_column("Compressor ECU Type")
     table.add_column("Time since last power ON")
     table.add_column("Time since last power OFF")
-    table.add_section() # Alarms
     table.add_column("Fault Status Error")
     table.add_column("Compressor Alarms Pressure")
     table.add_column("Compressor Alarms Temperature")
@@ -402,15 +400,14 @@ def cmpr(
     table.add_column("Compressor ICCU Error Cable")
     table.add_column("Compressor FETIM Error Status")
     table.add_column("Compressor FETIM Error Cable")
-    table.add_section()
     table.add_column("Errors")
 
     for host in hosts:
-        comp_drive, comp_interlock, pressure_suply, pressure_return, \
-        comp_temp1, comp_temp2, comp_temp3, comp_temp4, comp_aux2, \
-        comp_ecu, time_since_on, time_since_off, fault_status, \
-        alarm_pressure, alarm_temperature, iccu_status, iccu_cable, \
-        fetim_status, fetim_cable = ""
+        comp_drive = comp_interlock = pressure_suply = pressure_return = \
+        comp_temp1 = comp_temp2 = comp_temp3 = comp_temp4 = comp_aux2 = \
+        comp_ecu = time_since_on = time_since_off = fault_status = \
+        alarm_pressure = alarm_temperature = iccu_status = iccu_cable = \
+        fetim_status = fetim_cable = ""
 
         errors = []
         try:
@@ -420,54 +417,57 @@ def cmpr(
                 for rca in rcas:
                     error, data = client.send_request(
                         resource_id=0,
-                        bus_id=client.E2C_INTERNAL_CHANNEL,
-                        node_id=client.E2C_INTERNAL_NODE,
+                        bus_id=_CHANNEL,
+                        node_id=_NODE,
                         can_addr=rca,
                         mode=0,
                         data=b"",
                     )
 
                     if error == 0:
-                        r = ".".join(str(b) for b in data)
-                        # TODO: Interpret inputs to match CMPR.STATUS()
+                        bit0 = data[0] == 1
+
                         if rca == 0x0000A:
-                            comp_drive = r
+                            comp_drive = (Text("ON", style="bold green") if bit0 else Text("OFF", style="bold red"))
                         elif rca == 0x0000F:
-                            comp_interlock = r
+                            comp_interlock = ("Override Mode" if bit0 else "Nominal")
                         elif rca == 0x00007:
-                            pressure_suply = r
+                            pressure_suply = str(ValueUnit("%2.2f" % parse_float(data), "MPa"))
                         elif rca == 0x00005:
-                            pressure_return = r
+                            pressure_return = str(ValueUnit("%2.2f" % parse_float(data), "MPa"))
                         elif rca == 0x00001:
-                            comp_temp1 = r
+                            comp_temp1 = str(ValueUnit("%2.2f" % (parse_float(data) + 273.0), "K"))
                         elif rca == 0x00002:
-                            comp_temp2 = r
+                            comp_temp2 = str(ValueUnit("%2.2f" % (parse_float(data) + 273.0), "K"))
                         elif rca == 0x00003:
-                            comp_temp3 = r
+                            comp_temp3 = str(ValueUnit("%2.2f" % (parse_float(data) + 273.0), "K"))
                         elif rca == 0x00004:
-                            comp_temp4 = r
+                            comp_temp4 = str(ValueUnit("%2.2f" % (parse_float(data) + 273.0), "K"))
                         elif rca == 0x00006:
-                            comp_aux2 = r
+                            slope = 4.0
+                            aux = parse_float(data)*slope
+                            comp_aux2 = str(ValueUnit("%2.2f" % parse_float(data), "mA"))
                         elif rca == 0x00010:
-                            comp_ecu = r
+                            comp_ecu = ("Japanese unit" if bit0 else "European unit")
                         elif rca == 0x00013:
-                            time_since_on = r
+                            time_since_on = str(ValueUnit("%2.2f" % parse_uint(data), "Sec"))
                         elif rca == 0x00014:
-                            time_since_off = r
+                            time_since_off = str(ValueUnit("%2.2f" % parse_uint(data), "Sec"))
                         elif rca == 0x00011:
-                            fault_status = r
+                            fault_status = str(bit0)
                         elif rca == 0x00008:
-                            alarm_pressure = r
+                            alarm_pressure = str(bit0)
                         elif rca == 0x00009:
-                            alarm_temperature = r
+                            alarm_temperature = str(bit0)
                         elif rca == 0x0000B:
-                            iccu_status = r
+                            iccu_status = str(bit0)
                         elif rca == 0x0000C:
-                            iccu_cable = r
+                            iccu_cable = str(bit0)
                         elif rca == 0x0000D:
-                            fetim_status = r
+                            fetim_status = str(bit0)
                         elif rca == 0x0000E:
-                            fetim_cable = r
+                            fetim_cable = str(bit0)
+
                     else:
                         errors.append(
                             f"RCA {hex(rca)}: {error} ({E2C_ERRORS_DICT.get(error, {}).get('description', '')})"
