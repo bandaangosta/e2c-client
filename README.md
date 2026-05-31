@@ -44,10 +44,14 @@ Following is a non-exhaustive list of available commands, for illustrative purpo
     e2c-client control --help
     e2c-client monitor request --host <host> --channel <channel> --node <node> --rca <RCA> --data <data> # perform AMB control request
 
-### General-purpose tools
+### Auxiliary tools
     e2c-client tools temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
     e2c-client tools revision --host <host>
     e2c-client tools revision --all
+    e2c-client tools cmpr --host <host> # perform AMB monitor requests for Compressor status
+    e2c-client tools cmpr --all # obtain compressor status for all antennas
+    e2c-client tools cryo --host <host> # perform AMB monitor requests for Cryostat status
+    e2c-client tools cryo --all # obtaine cryostat status for all antennas
 
 ### Examples
 #### Command-line client
@@ -101,6 +105,41 @@ Get E2C processor temperature in degrees Celsius (response data is a 4 bytes flo
 Set BB attenuators on IFP0 of DA63 to A:12 dB, B:12.5 dB, C:9 dB, D:8.5 dB
 
     $ e2c-client control request --host da63-e2c --channel 0 --node 0x29 --rca 0x0181 --data "0x60 0x64 0x48 0x44"
+
+Obtain cryostat status for DV01 (e.g., after a power outage):
+
+    $ e2c-client tools cryo --host dv01-e2c
+
+                                                                                              Cryostat AMB Monitor request (2026-05-31 03:51:52.410611)                                                                                           
+    ┏━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━┓
+    ┃ Host     ┃ Supply     ┃ Pumping    ┃ Backing    ┃ Turbo     ┃ Turbo pump ┃ Gate      ┃ Solenoid   ┃  0: 4K    ┃  1: 4K     ┃  5: 15K   ┃  6: 15K    ┃  8: 15K   ┃  9: 110K   ┃ 10: 110K  ┃ 12: 110K   ┃ Vacuum    ┃ Sensor 0   ┃ Sensor 1  ┃
+    ┃          ┃ Current    ┃ substate   ┃ pump       ┃ pump      ┃ speed      ┃ valve     ┃ valve      ┃ cryocool… ┃ plate near ┃ cryocool… ┃ plate near ┃ shield    ┃ cryocooler ┃ plate     ┃ shield top ┃ gauge     ┃ [mbar]     ┃ [mbar]    ┃
+    ┃          ┃ [A]        ┃            ┃            ┃           ┃            ┃           ┃            ┃ [K]       ┃ link1  [K] ┃ [K]       ┃ link [K]   ┃ top [K]   ┃ [K]        ┃ near link ┃ [K]        ┃           ┃            ┃           ┃
+    ┃          ┃            ┃            ┃            ┃           ┃            ┃           ┃            ┃           ┃            ┃           ┃            ┃           ┃            ┃ [K]       ┃            ┃           ┃            ┃           ┃
+    ┡━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━┩
+    │ dv01-e2c │ N/A        │ UNKNOWN    │ OFF        │ N/A       │ N/A        │ UNKNOWN   │ N/A        │ 3.00      │ 3.28       │ 18.03     │ 18.38      │ 18.89     │ 79.34      │ 95.17     │ 109.00     │ OFF       │ 8.06e-08   │ 3.75      │
+    └──────────┴────────────┴────────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┴────────────┴───────────┘
+
+Use with ```--all``` to get cryostat status of all antenna elements.
+
+
+Obtain helium compressor status for DV01:
+
+    $ e2c-client tools cryo --host dv01-e2c
+
+                                                                                            Compressor AMB Monitor request (2026-05-31 03:55:13.151434)                                                                                          
+    ┏━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━┓
+    ┃ Host     ┃ Compress… ┃ Compress… ┃ Line      ┃ Line      ┃ Compress… ┃ Compress… ┃ Compress… ┃ Compress… ┃ Compress… ┃ Compress… ┃ Time      ┃ Time      ┃ Fault     ┃ Compress… ┃ Compress… ┃ Compres… ┃ Compress… ┃ Compres… ┃ Compress… ┃
+    ┃          ┃ Drive     ┃ Interlock ┃ Pressure  ┃ Pressure  ┃ Temp 1    ┃ Temp 2    ┃ Temp 3    ┃ Temp 4    ┃ Aux 2     ┃ ECU Type  ┃ since     ┃ since     ┃ Status    ┃ Alarms    ┃ Alarms    ┃ ICCU     ┃ ICCU      ┃ FETIM    ┃ FETIM     ┃
+    ┃          ┃           ┃           ┃ Supply    ┃ Return    ┃ [C]       ┃ [C]       ┃ [C]       ┃ [C]       ┃ [mA]      ┃           ┃ last      ┃ last      ┃ Error     ┃ Pressure  ┃ Temperat… ┃ Error    ┃ Error     ┃ Error    ┃ Error     ┃
+    ┃          ┃           ┃           ┃ [mPa]     ┃ [mPa]     ┃           ┃           ┃           ┃           ┃           ┃           ┃ power ON  ┃ power OFF ┃           ┃           ┃           ┃ Status   ┃ Cable     ┃ Status   ┃ Cable     ┃
+    ┃          ┃           ┃           ┃           ┃           ┃           ┃           ┃           ┃           ┃           ┃           ┃ [Sec]     ┃ [Sec]     ┃           ┃           ┃           ┃          ┃           ┃          ┃           ┃
+    ┡━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
+    │ dv01-e2c │ OFF       │ Override  │ 2.06      │ -1.00     │ 332.91    │ 332.91    │ 332.91    │ 332.91    │ 0.25      │ European  │ 42949672… │ 42949672… │ True      │ False     │ False     │ True     │ True      │ True     │ True      │
+    │          │           │           │           │           │           │           │           │           │           │ unit      │           │           │           │           │           │          │           │          │           │
+└──────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────┴───────────┴──────────┴───────────┘    
+
+Use with ```--all``` to get compressor status of all antenna elements.
 
 #### Python library
     >>> import e2c_client
