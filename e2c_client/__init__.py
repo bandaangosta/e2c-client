@@ -1,4 +1,4 @@
-__version__ = "0.2.0"
+__version__ = "0.2.2"
 
 import socket
 import struct
@@ -142,10 +142,10 @@ class E2CClient:
         byte = struct.unpack("BBBB", data)
         if byte[0] == 0xFF or byte[0] == 0x00:
             # Byte Major Order
-            (temp, count_remain, count_per_c) = struct.unpack(">hBB", data)
+            temp, count_remain, count_per_c = struct.unpack(">hBB", data)
         else:
             # Byte Minor Order or degenerate case
-            (temp, count_remain, count_per_c) = struct.unpack("<hBB", data)
+            temp, count_remain, count_per_c = struct.unpack("<hBB", data)
         # Temperature calculation as detailed in DS18S20 datasheet, page 4.
         resp = (temp >> 1) - 0.25 + ((count_per_c - count_remain) / float(count_per_c))
         return resp

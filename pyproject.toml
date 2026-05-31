@@ -1,6 +1,6 @@
 [project]
 name = "e2c-client"
-version = "0.2.0"
+version = "0.2.2"
 authors = [
   { name="Jose L. Ortiz", email="jose.ortiz@alma.cl" },
 ]
@@ -19,9 +19,15 @@ dependencies = [
     "rich>=10.13.0"
 ]
 
+[project.optional-dependencies]
+test = [
+    "pytest"
+]
+
 [project.scripts]
 e2c-client="e2c_client.__main__:main" 
 
 [project.urls]
 Homepage = "https://bitbucket.alma.cl/projects/ENG/repos/e2c-client"
 Issues = "https://bitbucket.alma.cl/projects/ENG/repos/e2c-client"
+
