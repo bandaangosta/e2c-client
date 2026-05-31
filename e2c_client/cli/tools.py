@@ -1,7 +1,7 @@
 import socket
 import typer
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 from e2c_client import E2CClient
 from e2c_client.lib.utils.e2c_errors import E2C_ERRORS_DICT
@@ -29,6 +29,10 @@ def tools_app_callback():
     e2c-client tools temperature --host <host> --channel <channel> --node <node> # perform AMB monitor request for temperature
     e2c-client tools revision --host <host>
     e2c-client tools revision --all
+    e2c-client tools cmpr --host <host> # perform AMB monitor requests for Compressor status
+    e2c-client tools cmpr --all # obtain compressor status for all antennas
+    e2c-client tools cryo --host <host> # perform AMB monitor requests for Cryostat status
+    e2c-client tools cryo --all # obtain cryostat status for all antenna
 
 
     """
@@ -213,7 +217,7 @@ def cryo(
     console = Console()
     console.print("[yellow]Please, wait...[/yellow]")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     table = Table(title=f"Cryostat AMB Monitor request ({now})")
     table.add_column("Host", style="bold")
     table.add_column(escape("Supply Current [A]"))
@@ -485,7 +489,7 @@ def cmpr(
     console = Console()
     console.print("[yellow]Please, wait...[/yellow]")
 
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     table = Table(title=f"Compressor AMB Monitor request ({now})")
     table.add_column("Host", style="bold")
     table.add_column("Compressor Drive")

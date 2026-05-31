@@ -51,7 +51,7 @@ Following is a non-exhaustive list of available commands, for illustrative purpo
     e2c-client tools cmpr --host <host> # perform AMB monitor requests for Compressor status
     e2c-client tools cmpr --all # obtain compressor status for all antennas
     e2c-client tools cryo --host <host> # perform AMB monitor requests for Cryostat status
-    e2c-client tools cryo --all # obtaine cryostat status for all antennas
+    e2c-client tools cryo --all # obtain cryostat status for all antennas
 
 ### Examples
 #### Command-line client
@@ -137,7 +137,7 @@ Obtain helium compressor status for DV01:
     ┡━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━┩
     │ dv01-e2c │ OFF       │ Override  │ 2.06      │ -1.00     │ 332.91    │ 332.91    │ 332.91    │ 332.91    │ 0.25      │ European  │ 42949672… │ 42949672… │ True      │ False     │ False     │ True     │ True      │ True     │ True      │
     │          │           │           │           │           │           │           │           │           │           │ unit      │           │           │           │           │           │          │           │          │           │
-└──────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────┴───────────┴──────────┴───────────┘    
+    └──────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴───────────┴──────────┴───────────┴──────────┴───────────┘    
 
 Use with ```--all``` to get compressor status of all antenna elements.
 
@@ -157,9 +157,16 @@ Use with ```--all``` to get compressor status of all antenna elements.
     >>>     print(", ".join(hex(b) for b in data))
     0x0, 0xc, 0x69, 0xff, 0x0, 0xad, 0x0, 0x0
 
+
+> **WARNING**: the e2c-client library does not (currently) support any rate limitation when communicating with the E2C module. Exercise caution when sending monitoring (or control) requests 
+in a loop to avoid potentially overloading the channel. Always add a reasonable delay (e.g., `time.sleep(1)`) in each iteration.
+
 ## TODO
 Feel free to contribute on the following pending tasks:
 
 * Improve error handling
 * Add real testing pytest template files.
-* Code additional auxiliary/support functions for critical recovery tasks like cryostat temperature and pressure monitoring, power supply status, etc.
+* Code additional auxiliary/support functions for critical recovery tasks like ~~cryostat temperature and pressure monitoring~~, power supply status, etc.
+* Real-time console plotting.
+
+
