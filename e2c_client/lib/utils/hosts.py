@@ -16,5 +16,6 @@ other_vmes = [
     "lo-art-1",
 ]
 
+ALL_E2C_APE_ANTS = [ant.lower() + "-e2c" for ant in all_ants]
 ALL_E2C_APE = [ant.lower() + "-e2c" for ant in all_ants]
 ALL_E2C_APE.extend([vme.lower() + "-e2c" for vme in other_vmes])
